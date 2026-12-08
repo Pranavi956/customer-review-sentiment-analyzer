@@ -15,7 +15,7 @@ def train_classical_models(texts,labels):
  Xtr,Xte,ytr,yte=train_test_split(list(texts),list(labels),test_size=.2,random_state=42,stratify=list(labels))
  results={}
  for name,model in {"Multinomial Naive Bayes":MultinomialNB(),"Logistic Regression":LogisticRegression(max_iter=1000,class_weight="balanced"),"Linear SVM":LinearSVC(class_weight="balanced")}.items():
-  vec=TfidfVectorizer(max_features=10000,ngram_range=(1,2),stop_words="english"); A=vec.fit_transform(Xtr); B=vec.transform(Xte); model.fit(A,ytr)
+  vec=TfidfVectorizer(max_features=10000,ngram_range=(1,2),stop_words=None); A=vec.fit_transform(Xtr); B=vec.transform(Xte); model.fit(A,ytr)
   results[name]={"model":model,"vectorizer":vec,"X_test":B,"y_test":yte}
  return results
 
@@ -52,7 +52,8 @@ def train_sentiment_models_for_app(df):
         data["model_text"], data["sentiment"], test_size=0.2,
         random_state=42, stratify=data["sentiment"]
     )
-    vectorizer_eval = TfidfVectorizer(max_features=10000, ngram_range=(1,2), stop_words="english")
+    # Keep negation words such as "not", "no", and "never" for sentiment meaning.
+    vectorizer_eval = TfidfVectorizer(max_features=10000, ngram_range=(1,2), stop_words=None)
     Xtr = vectorizer_eval.fit_transform(X_train)
     Xte = vectorizer_eval.transform(X_test)
     estimators = {
@@ -69,7 +70,8 @@ def train_sentiment_models_for_app(df):
                      "Precision":round(p,4),"Recall":round(r,4),"F1":round(f,4)})
 
     # Refit a probability-capable Logistic Regression model on all labelled reviews.
-    final_vectorizer = TfidfVectorizer(max_features=10000, ngram_range=(1,2), stop_words="english")
+    # Use the same settings for the final model; do not discard sentiment-changing negations.
+    final_vectorizer = TfidfVectorizer(max_features=10000, ngram_range=(1,2), stop_words=None)
     X_all = final_vectorizer.fit_transform(data["model_text"])
     final_model = LogisticRegression(max_iter=1000, class_weight="balanced")
     final_model.fit(X_all, data["sentiment"])
