@@ -18,6 +18,8 @@ python -m streamlit run app.py
 ```
 
 Open `http://localhost:8501` in your browser.
+ or 
+Open 'https://customer-review-sentiment-analyzer-cqkpewa4attaswzrkczvpa.streamlit.app/' in your browser
 
 ## Sentiment labels
 
